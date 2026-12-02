@@ -188,7 +188,7 @@ class Notification extends ImmutablePureComponent {
 
   renderReaction (notification) {
     return (
-      <StatusQuoteManager
+      <Status
         containerId={notification.get('id')}
         hidden={!!this.props.hidden}
         id={notification.get('status')}
@@ -433,10 +433,12 @@ class Notification extends ImmutablePureComponent {
     }
 
     const targetAccount = report.get('target_account');
-    const targetLink = <LinkedDisplayName
-      className='notification__display-name'
-      displayProps={{account:targetAccount, variant: 'simple'}}
-    />;
+    const targetLink = (
+      <LinkedDisplayName
+        className='notification__display-name'
+        displayProps={{account:targetAccount, variant: 'simple'}}
+      />
+    );
 
     return (
       <Hotkeys handlers={this.getHandlers()}>
