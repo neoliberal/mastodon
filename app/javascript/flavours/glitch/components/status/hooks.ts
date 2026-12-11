@@ -28,7 +28,6 @@ import {
   useExpandedStatus,
   useStatus,
 } from '@/flavours/glitch/hooks/useStatus';
-import { useToggle } from '@/flavours/glitch/hooks/useToggle';
 import { useIdentity } from '@/flavours/glitch/identity_context';
 import { quickBoosting } from '@/flavours/glitch/initial_state';
 import type { MenuItem as DropdownItem } from '@/flavours/glitch/models/dropdown_menu';
@@ -56,7 +55,6 @@ import { useAppSelector, useAppDispatch } from '@/flavours/glitch/store';
 import type { AppDispatch } from '@/flavours/glitch/store';
 import type { OnElementHandler } from '@/flavours/glitch/utils/html';
 
-import type { HotkeyHandlerFunction, HotkeyName } from '../hotkeys';
 import { FOCUS_TARGET } from '../navigation_focus_target';
 
 import { boostItemState, quoteItemState } from './boost_button_utils';
@@ -78,14 +76,25 @@ export const StatusContext = createContext<{
   id?: string | null;
   contextType?: StatusContextType;
   variant?: StatusVariant;
-  registerHotkeyCallback?: (
-    hotkey: HotkeyName,
-    handler: HotkeyHandlerFunction,
-  ) => void;
+  filterDisabled?: boolean;
+  onFilterToggle?: () => void;
+  filterMediaDisabled?: boolean;
+  onFilterMediaToggle?: () => void;
 }>({});
 
 export function useStatusContext() {
-  return use(StatusContext);
+  const context = use(StatusContext);
+  return {
+    filterDisabled: false,
+    onFilterToggle: () => {
+      /* empty */
+    },
+    filterMediaDisabled: false,
+    onFilterMediaToggle: () => {
+      /* empty */
+    },
+    ...context,
+  };
 }
 
 interface EventShiftKey {
@@ -120,34 +129,45 @@ export function useStatusHandlers({
   status,
   contextType,
   onOpen,
+  filterDisabled = false,
+  onFilterToggle,
 }: {
   status?: ExpandedStatusShape | AccountStatusShape | null;
   contextType?: StatusContextType;
   onOpen?: () => void;
+  filterDisabled?: boolean;
+  onFilterToggle?: () => void;
 }) {
   const { filterAction } = useAppSelector((state) =>
-    selectStatusFilters(state, { contextType, statusId: status?.id }),
+    selectStatusFilters(state, status?.id, contextType),
   );
-  const [showDespiteFilter, { onToggle: onFilterToggle }] = useToggle(false);
 
   const dispatch = useAppDispatch();
   const statusId = status?.id;
 
-  // Display handlers
+  // Interaction handlers
   const onToggleHidden = useCallback(() => {
     if (!status) {
       return;
     }
-    if (!filterAction || showDespiteFilter) {
-      dispatch(toggleStatusSpoilers(status.id));
-    }
 
-    if (!status.hidden || !status.spoiler_text) {
+    if (filterAction && !filterDisabled && onFilterToggle) {
+      // Disable the filter first, as it's displayed first.
       onFilterToggle();
+    } else if (status.hidden && status.spoiler_text) {
+      // Next disable the CW.
+      dispatch(toggleStatusSpoilers(status.id));
+    } else {
+      // Otherwise re-enable both again.
+      if (!status.hidden && status.spoiler_text) {
+        dispatch(toggleStatusSpoilers(status.id));
+      }
+      if (filterAction && filterDisabled && onFilterToggle) {
+        onFilterToggle();
+      }
     }
-  }, [dispatch, filterAction, onFilterToggle, showDespiteFilter, status]);
+  }, [dispatch, filterAction, onFilterToggle, filterDisabled, status]);
 
-  // Interaction handlers
   const handlerFactory = useStatusInteractionFactory(statusId, contextType);
 
   const accountId = status?.account.id;
@@ -269,7 +289,6 @@ export function useStatusHandlers({
   return useMemo(
     () => ({
       isFiltered: !!filterAction,
-      showDespiteFilter,
       onOpenClick,
       onFilterToggle,
       onMention,
@@ -295,7 +314,6 @@ export function useStatusHandlers({
       onOpenMedia,
       onOpenProfile,
       onToggleHidden,
-      showDespiteFilter,
     ],
   );
 }
@@ -441,26 +459,33 @@ export function useTextForScreenReader({
 }) {
   const intl = useIntl();
   const status = useExpandedStatus(statusId);
+  const spoilerText =
+    status?.translation?.spoiler_text ?? status?.spoiler_text ?? '';
+  const contentHtml =
+    status?.translation?.contentHtml ?? status?.contentHtml ?? '';
+  const isHidden = !!status?.hidden;
+
+  const contentText = useMemo(() => {
+    if (isHidden) {
+      return spoilerText;
+    }
+    let textOut = '';
+    for (const paragraph of domParser
+      .parseFromString(contentHtml, 'text/html')
+      .querySelectorAll('p')) {
+      const text = paragraph.textContent.trim();
+      if (text) {
+        textOut += ` ${text}`;
+      }
+    }
+    return textOut;
+  }, [contentHtml, isHidden, spoilerText]);
+
   return useMemo(() => {
     if (!status) {
       return '';
     }
     const displayName = status.account.display_name;
-
-    const spoilerText = status.translation?.spoiler_text ?? status.spoiler_text;
-    const contentHtml = status.translation?.contentHtml ?? status.contentHtml;
-    let contentText = spoilerText;
-    if (!status.hidden) {
-      contentText = '';
-      for (const paragraph of domParser
-        .parseFromString(contentHtml, 'text/html')
-        .querySelectorAll('p')) {
-        const text = paragraph.textContent.trim();
-        if (text) {
-          contentText += ` ${text}`;
-        }
-      }
-    }
 
     const values = [
       isQuote ? intl.formatMessage(screenReaderMessages.quote_noun) : undefined,
@@ -484,7 +509,7 @@ export function useTextForScreenReader({
     ].filter((val) => !!val);
 
     return values.join(', ');
-  }, [intl, isQuote, reblogAcct, status]);
+  }, [contentText, intl, isQuote, reblogAcct, status]);
 }
 
 export function useHandlersForStatus(

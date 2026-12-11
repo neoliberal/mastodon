@@ -10,7 +10,7 @@ permissions:
 jobs:
   label-rebase-needed:
     runs-on: ubuntu-26.04
-    if: github.repository == 'TheEssem/mastodon'
+    if: github.repository == 'TheEssem/chuckya'
 
     concurrency:
       group: ${{ github.workflow }}-${{ github.ref }}

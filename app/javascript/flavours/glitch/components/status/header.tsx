@@ -1,4 +1,4 @@
-import { useId } from 'react';
+import { useId, useMemo } from 'react';
 
 import { FormattedMessage } from 'react-intl';
 
@@ -9,7 +9,9 @@ import { PushPinIcon } from '@phosphor-icons/react';
 
 import { useAccount } from '@/flavours/glitch/hooks/useAccount';
 import { useCurrentAccountId } from '@/flavours/glitch/hooks/useAccountId';
+import { languages } from '@/flavours/glitch/initial_state';
 import type { AccountStatusShape } from '@/flavours/glitch/models/status';
+import { useAppSelector } from '@/flavours/glitch/store';
 
 import { Avatar } from '../avatar';
 import { Badge } from '../badge';
@@ -20,6 +22,7 @@ import { Icon } from '../icon';
 import { RelativeTimestamp } from '../relative_timestamp';
 import { Skeleton } from '../skeleton';
 import { Tooltip } from '../tooltip';
+import { VisibilityIcon } from '../visibility_icon';
 
 import classes from './header.module.scss';
 import { LocalOnlyIcon } from './local_only_icon';
@@ -35,6 +38,7 @@ interface StatusHeaderProps {
     | 'visibility'
     | 'mentions'
     | 'local_only'
+    | 'language'
   >;
   className?: string;
   featured?: boolean;
@@ -50,6 +54,22 @@ export const StatusHeader: React.FC<StatusHeaderProps> = ({
 
   const handleId = useId();
   const accountLinkProps = accountStatusLinkProps(account);
+
+  const languageIcon = useAppSelector(
+    (state) =>
+      state.local_settings.getIn(['status_icons', 'language']) as boolean,
+  );
+  const visibilityIcon = useAppSelector(
+    (state) =>
+      state.local_settings.getIn(['status_icons', 'visibility']) as boolean,
+  );
+
+  const language = useMemo(() => {
+    if (languageIcon) {
+      return languages?.find((lang) => lang[0] === status.language);
+    }
+    return;
+  }, [languageIcon, status.language]);
 
   return (
     <header className={classNames(className, classes.root)}>
@@ -90,6 +110,15 @@ export const StatusHeader: React.FC<StatusHeaderProps> = ({
           }
         />
       )}
+
+      <div className={classes.icons}>
+        {language && (
+          <span title={`${language[2]} (${language[1]})`} aria-hidden='true'>
+            {language[0].toUpperCase()}
+          </span>
+        )}
+        {visibilityIcon && <VisibilityIcon visibility={status.visibility} />}
+      </div>
     </header>
   );
 };

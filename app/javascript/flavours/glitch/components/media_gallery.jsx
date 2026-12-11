@@ -252,6 +252,9 @@ class MediaGallery extends PureComponent {
 
   componentWillUnmount () {
     window.removeEventListener('resize', this.handleResize);
+    if (this._measureFrame) {
+      cancelAnimationFrame(this._measureFrame);
+    }
   }
 
   componentDidUpdate (prevProps) {
@@ -286,8 +289,13 @@ class MediaGallery extends PureComponent {
   handleRef = c => {
     this.node = c;
 
-    if (this.node) {
-      this._setDimensions();
+    if (this.node && !this._measureFrame) {
+      this._measureFrame = requestAnimationFrame(() => {
+        this._measureFrame = null;
+        if (this.node) {
+          this._setDimensions();
+        }
+      });
     }
   };
 
@@ -299,9 +307,11 @@ class MediaGallery extends PureComponent {
       this.props.cacheWidth(width);
     }
 
-    this.setState({
-      width: width,
-    });
+    if (width !== this.state.width) {
+      this.setState({
+        width: width,
+      });
+    }
   }
 
   isFullSizeEligible() {

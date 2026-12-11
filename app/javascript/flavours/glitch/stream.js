@@ -246,7 +246,15 @@ const createConnection = (streamingAPIBaseURL, accessToken, channelName, { conne
     // @ts-expect-error
     const ws = new WebSocketClient(`${streamingAPIBaseURL}/api/v1/streaming/?${params.join('&')}`, accessToken);
 
-    ws.onopen = connected;
+    // @ts-expect-error
+    ws.backoff.func = (attempt, delay) =>
+      Math.floor(Math.random() * Math.min(30000, Math.pow(2, Math.min(attempt, 20)) * delay));
+
+    ws.onopen = () => {
+      // @ts-expect-error
+      ws.backoff.attempts = 0;
+      connected();
+    };
     ws.onmessage = e => received(JSON.parse(e.data));
     ws.onclose = disconnected;
     ws.onreconnect = reconnected;

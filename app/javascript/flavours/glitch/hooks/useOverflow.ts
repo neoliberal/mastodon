@@ -199,6 +199,23 @@ export function useOverflowObservers({
 
   const mutationObserver = useMutationObserver(handleChildrenChange);
 
+  const rafRef = useRef<number | null>(null);
+  const scheduleRecalculate = useCallback(() => {
+    if (rafRef.current !== null) return;
+    rafRef.current = requestAnimationFrame(() => {
+      rafRef.current = null;
+      onRecalculate();
+    });
+  }, [onRecalculate]);
+
+  useEffect(() => {
+    return () => {
+      if (rafRef.current !== null) {
+        cancelAnimationFrame(rafRef.current);
+      }
+    };
+  }, []);
+
   // Set up observers.
   const handleObserve = useCallback(() => {
     if (wrapperRef.current) {
@@ -206,9 +223,14 @@ export function useOverflowObservers({
     }
     if (listRef.current) {
       mutationObserver.observe(listRef.current, { childList: true });
-      handleChildrenChange();
+      for (const child of listRef.current.children) {
+        if (child instanceof HTMLElement) {
+          resizeObserver.observe(child);
+        }
+      }
+      scheduleRecalculate();
     }
-  }, [handleChildrenChange, mutationObserver, resizeObserver]);
+  }, [mutationObserver, resizeObserver, scheduleRecalculate]);
 
   // Watch the wrapper for size changes, and recalculate when it resizes.
   const wrapperRef = useRef<HTMLElement>(null);

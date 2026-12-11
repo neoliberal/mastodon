@@ -21,7 +21,7 @@ type FilterResult = Immutable.Map<string, unknown>;
 export const getFilters = createAppSelector(
   [
     (state) => state.filters as Immutable.Map<string, Filter>,
-    (_, { contextType }: { contextType?: string }) => contextType,
+    (_, contextType?: string) => contextType,
   ],
   (filters, contextType) => {
     if (!contextType) {
@@ -51,11 +51,13 @@ export const selectPlainFilters = createAppSelector([getFilters], (filters) => {
 
 export const selectStatusFilters = createAppSelector(
   [
-    (state, { statusId }: { statusId?: string | null }) =>
+    (state, statusId?: string | null) =>
       selectExpandedStatus(state, statusId ?? undefined),
-    selectPlainFilters,
+    (state, _statusId?: string | null, contextType?: StatusContextType) =>
+      selectPlainFilters(state, contextType),
     (state) => state.meta.get('me') as string | undefined,
-    (_, { contextType }: { contextType?: StatusContextType }) => contextType,
+    (_, _statusId?: string | null, contextType?: StatusContextType) =>
+      contextType,
   ],
   (status, filters, currentAccountId, contextType) => {
     const results: FilterShape[] = [];
@@ -99,7 +101,7 @@ export const selectMediaFilters = createAppSelector(
 export const getStatusHidden = createAppSelector(
   [
     (state, { contextType }: { contextType: StatusContextType }) =>
-      getFilters(state, { contextType }),
+      getFilters(state, contextType),
     (state, { id }: { id: string }) =>
       state.statuses.getIn([id, 'filtered']) as
         | Immutable.List<FilterResult>

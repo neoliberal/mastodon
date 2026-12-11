@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import classNames from 'classnames';
 
@@ -112,10 +112,16 @@ const StatusImageContent: React.FC<
   }
 
   const [width, setWidth] = useState(0);
-  const imgRef = useCallback((node: HTMLImageElement | null) => {
-    if (node) {
-      setWidth(node.offsetWidth);
-    }
+  const imgRef = useRef<HTMLImageElement>(null);
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => {
+      if (imgRef.current) {
+        setWidth(imgRef.current.offsetWidth);
+      }
+    });
+    return () => {
+      cancelAnimationFrame(frame);
+    };
   }, []);
   let sizes = '';
   if (width > 0) {

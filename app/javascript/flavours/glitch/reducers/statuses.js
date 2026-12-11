@@ -37,7 +37,11 @@ import {
 } from '../actions/statuses';
 import { setStatusQuotePolicy } from '../actions/statuses_typed';
 
-const importStatus = (state, status) => state.set(status.id, fromJS(status));
+const importStatus = (state, status) => {
+  const next = fromJS(status);
+  const existing = state.get(status.id);
+  return existing && existing.equals(next) ? state : state.set(status.id, next);
+};
 
 const importStatuses = (state, statuses) =>
   state.withMutations(mutable => statuses.forEach(status => importStatus(mutable, status)));

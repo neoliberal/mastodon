@@ -15,8 +15,8 @@ import { isUnicodeEmoji } from 'flavours/glitch/features/emoji/utils';
 import type { NotificationGroupReaction } from 'flavours/glitch/models/notification_group';
 import { useAppSelector } from 'flavours/glitch/store';
 
-import type { LabelRenderer } from './notification_group_with_status';
 import { NotificationGroupWithStatus } from './notification_group_with_status';
+import type { LabelRenderer } from './notification_group_with_status';
 
 export const NotificationReaction: React.FC<{
   notification: NotificationGroupReaction;

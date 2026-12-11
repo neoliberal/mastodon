@@ -18,15 +18,12 @@ const normalizeAccount = (
   state: typeof initialState,
   account: ApiAccountJSON,
 ) => {
-  return state.set(
-    account.id,
-    createAccountFromServerJSON(account).set(
-      'hidden',
-      state.get(account.id)?.hidden === false
-        ? false
-        : account.limited || false,
-    ),
+  const existing = state.get(account.id);
+  const next = createAccountFromServerJSON(account).set(
+    'hidden',
+    existing?.hidden === false ? false : account.limited || false,
   );
+  return existing?.equals(next) ? state : state.set(account.id, next);
 };
 
 const normalizeAccounts = (

@@ -420,10 +420,10 @@ function useQuoteError({
 }: StatusQuoteProps) {
   const { contextType } = useStatusContext();
   const { state: loadingState, status: quote } = useAppSelector((state) =>
-    selectStatusLoadingState(state, { statusId: quoteId, contextType }),
+    selectStatusLoadingState(state, quoteId, contextType),
   );
   const { filters, filterAction } = useAppSelector((state) =>
-    selectStatusFilters(state, { statusId: quoteId, contextType }),
+    selectStatusFilters(state, quoteId, contextType),
   );
 
   const accountId = quote?.account.id;

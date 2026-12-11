@@ -77,7 +77,7 @@ export const selectExpandedStatus = createAppSelector(
 
 export const selectStatusLoadingState = createAppSelector(
   [
-    (state, { statusId }: { statusId?: string | null }) =>
+    (state, statusId?: string | null) =>
       selectExpandedStatus(state, statusId ?? undefined),
     selectStatusFilters,
   ],

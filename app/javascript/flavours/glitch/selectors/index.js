@@ -13,7 +13,7 @@ const getStatusInputSelectors = [
   (state, { id }) => state.getIn(['statuses', state.getIn(['statuses', id, 'reblog'])]),
   (state, { id }) => state.getIn(['accounts', state.getIn(['statuses', id, 'account'])]),
   (state, { id }) => state.getIn(['accounts', state.getIn(['statuses', state.getIn(['statuses', id, 'reblog']), 'account'])]),
-  getFilters,
+  (state, { contextType }) => getFilters(state, contextType),
   (_, { contextType }) => ['detailed', 'bookmarks', 'favourites', 'search'].includes(contextType),
 ];
 
@@ -87,7 +87,7 @@ export const makeGetStatus = () => {
   return createSelector(
     getStatusInputSelectors,
     (...args) => {
-      const {status} = getStatusResultFunction(...args);
+      const { status } = getStatusResultFunction(...args);
       return status
     },
   );
@@ -116,7 +116,7 @@ export const makeGetPictureInPicture = () => {
 };
 
 export const makeGetNotification = () => createSelector([
-  (_, base)             => base,
+  (_, base) => base,
   (state, _, accountId) => state.getIn(['accounts', accountId]),
 ], (base, account) => base.set('account', account));
 

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 
 import { animated, useSpring, config } from '@react-spring/web';
 
@@ -16,33 +16,57 @@ const obfuscatedCount = (count: number) => {
   }
 };
 
+const AnimatedNumberTransition: React.FC<{
+  value: number;
+  previousValue: number;
+  obfuscate?: boolean;
+  onRest: () => void;
+}> = ({ value, previousValue, obfuscate, onRest }) => {
+  const direction = value > previousValue ? -1 : 1;
+
+  const [styles] = useSpring(
+    () => ({
+      from: { transform: `translateY(${100 * direction}%)` },
+      to: { transform: 'translateY(0%)' },
+      reset: true,
+      onRest,
+      config: { ...config.gentle, duration: 200 },
+    }),
+    [value, previousValue],
+  );
+
+  return (
+    <span className='animated-number'>
+      <animated.span style={styles}>
+        {obfuscate ? obfuscatedCount(value) : <ShortNumber value={value} />}
+      </animated.span>
+      <animated.span
+        style={{
+          ...styles,
+          position: 'absolute',
+          top: `${-100 * direction}%`, // Adds extra space on top of translateY
+        }}
+        role='presentation'
+      >
+        {obfuscate ? (
+          obfuscatedCount(previousValue)
+        ) : (
+          <ShortNumber value={previousValue} />
+        )}
+      </animated.span>
+    </span>
+  );
+};
+
 interface Props {
   value: number;
   obfuscate?: boolean;
 }
 export const AnimatedNumber: React.FC<Props> = ({ value, obfuscate }) => {
   const [previousValue, setPreviousValue] = useState(value);
-  const direction = value > previousValue ? -1 : 1;
-
-  const [styles, api] = useSpring(
-    () => ({
-      from: { transform: `translateY(${100 * direction}%)` },
-      to: { transform: 'translateY(0%)' },
-      onRest() {
-        setPreviousValue(value);
-      },
-      config: { ...config.gentle, duration: 200 },
-      immediate: true, // This ensures that the animation is not played when the component is first rendered
-    }),
-    [value, previousValue],
-  );
-
-  // When the value changes, start the animation
-  useEffect(() => {
-    if (value !== previousValue) {
-      void api.start({ reset: true });
-    }
-  }, [api, previousValue, value]);
+  const handleRest = useCallback(() => {
+    setPreviousValue(value);
+  }, [value]);
 
   if (reduceMotion) {
     return obfuscate ? (
@@ -52,28 +76,22 @@ export const AnimatedNumber: React.FC<Props> = ({ value, obfuscate }) => {
     );
   }
 
+  if (value === previousValue) {
+    return (
+      <span className='animated-number'>
+        <span>
+          {obfuscate ? obfuscatedCount(value) : <ShortNumber value={value} />}
+        </span>
+      </span>
+    );
+  }
+
   return (
-    <span className='animated-number'>
-      <animated.span style={styles}>
-        {obfuscate ? obfuscatedCount(value) : <ShortNumber value={value} />}
-      </animated.span>
-      {value !== previousValue && (
-        <animated.span
-          style={{
-            ...styles,
-            position: 'absolute',
-            top: `${-100 * direction}%`, // Adds extra space on top of translateY
-          }}
-          role='presentation'
-        >
-          <ShortNumber value={previousValue} />
-          {obfuscate ? (
-            obfuscatedCount(previousValue)
-          ) : (
-            <ShortNumber value={previousValue} />
-          )}
-        </animated.span>
-      )}
-    </span>
+    <AnimatedNumberTransition
+      value={value}
+      previousValue={previousValue}
+      obfuscate={obfuscate}
+      onRest={handleRest}
+    />
   );
 };

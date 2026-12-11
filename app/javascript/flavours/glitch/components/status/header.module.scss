@@ -92,3 +92,16 @@ a.nameLink {
   margin-inline-start: var(--col-gap);
   align-self: flex-start;
 }
+
+.icons {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  padding-left: 16px;
+
+  > svg {
+    width: 16px;
+    height: 16px;
+  }
+}

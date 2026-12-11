@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { FormattedMessage } from 'react-intl';
 
@@ -44,18 +44,22 @@ export const StatusContent: React.FC<
 
   // Determines if a long post should show the read more button.
   const [collapsed, setCollapsed] = useState(false);
-  const onRef = useCallback(
-    (node: HTMLDivElement | null) => {
-      if (!node || collapsed) {
-        return;
-      }
+  const contentRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const node = contentRef.current;
+    if (!node || collapsed || !collapsible || !onReadMore) {
+      return;
+    }
 
-      setCollapsed(
-        isElementOverflowing(node, VERTICAL_LANG_CODES.includes(language)),
-      );
-    },
-    [collapsed, language],
-  );
+    const rafId = requestAnimationFrame(() => {
+      if (isElementOverflowing(node, VERTICAL_LANG_CODES.includes(language))) {
+        setCollapsed(true);
+      }
+    });
+    return () => {
+      cancelAnimationFrame(rafId);
+    };
+  }, [collapsed, collapsible, language, onReadMore]);
 
   const htmlHandlers = useHandlersForStatus(status);
 
@@ -75,7 +79,7 @@ export const StatusContent: React.FC<
           classes.root,
           isCollapsed && classes.collapsed,
         )}
-        ref={onRef}
+        ref={contentRef}
         style={style}
       >
         {text.trim().length > 0 && (
