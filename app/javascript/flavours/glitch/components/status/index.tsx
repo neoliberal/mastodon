@@ -279,7 +279,6 @@ const VisibleStatus: React.FC<StatusProps> = ({
               !filterDisabled && isFiltered && classes.isFiltered,
             )}
             id={contentWrapperId}
-            inert={isHidden}
           >
             <StatusContent
               status={status}
