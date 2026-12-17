@@ -14,6 +14,7 @@ import {
 import { selectStatusLoadingState } from '@/flavours/glitch/selectors/statuses';
 import { createAppSelector, useAppSelector } from '@/flavours/glitch/store';
 
+import { Conceal } from '../conceal';
 import { Hotkeys } from '../hotkeys';
 import { Poll } from '../poll';
 
@@ -271,15 +272,13 @@ const VisibleStatus: React.FC<StatusProps> = ({
 
           <StatusWarning statusId={status.id} wrapperId={contentWrapperId} />
 
-          <div
+          <Conceal
+            active={isHidden}
             className={classNames(
               classes.contentWrapper,
-              classes.contentWarningBlur,
-              isHidden && classes.contentWarningBlurActive,
               !filterDisabled && isFiltered && classes.isFiltered,
             )}
             id={contentWrapperId}
-            inert={isHidden}
           >
             <StatusContent
               status={status}
@@ -317,7 +316,7 @@ const VisibleStatus: React.FC<StatusProps> = ({
               hashtags={hashtagsInBar}
               accountId={status.account.id}
             />
-          </div>
+          </Conceal>
 
           {(variant === 'page' || (showActions && !isQuotedPost)) && (
             <footer>

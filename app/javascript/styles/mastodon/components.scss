@@ -841,10 +841,33 @@ body > [data-popover-placement] {
     }
   }
 
-  &__avatar-wrapper .account__avatar {
-    @container (width < 360px) {
-      width: 35px !important;
-      height: 35px !important;
+  &__avatar-wrapper {
+    position: relative;
+
+    .account__avatar {
+      @container (width < 360px) {
+        width: 35px !important;
+        height: 35px !important;
+      }
+    }
+  }
+
+  &__avatar-badge {
+    position: absolute;
+    top: 0;
+    inset-inline-end: calc(-1 * var(--space-1));
+    padding: var(--space-1);
+    z-index: 2;
+    background-color: var(--color-bg-primary);
+    border-radius: var(--radius-round);
+    border: var(--border-default);
+
+    // Increase specificity to override .admin-wrapper .icon styles
+    .icon.icon {
+      display: block;
+      width: 14px;
+      height: 14px;
+      margin: 0;
     }
   }
 
@@ -3530,14 +3553,6 @@ a.status-card {
         --hover-bg-color: var(--color-bg-brand-soft);
       }
 
-      &.star-icon.active {
-        --default-icon-color: var(--color-text-favourite-highlight);
-        --hover-icon-color: var(--color-text-favourite-highlight);
-        --hover-bg-color: rgb(
-          from var(--color-text-favourite-highlight) r g b / 10%
-        );
-      }
-
       &.disabled {
         --default-icon-color: var(--color-text-on-media);
         --default-bg-color: transparent;
@@ -3545,6 +3560,11 @@ a.status-card {
         cursor: default;
         opacity: 0.4;
       }
+    }
+
+    .boost-button {
+      --fg: var(--color-text-on-media);
+      --bg-hover: rgb(from var(--color-text-on-media) r g b / 10%);
     }
   }
 }
@@ -4303,10 +4323,10 @@ a.status-card {
 
 .media-gallery__item__badges {
   position: absolute;
-  bottom: 8px;
-  inset-inline-end: 8px;
+  bottom: var(--space-2);
+  inset-inline-end: var(--space-2);
   display: flex;
-  gap: 2px;
+  gap: var(--space-half);
   pointer-events: none;
 }
 
@@ -7711,7 +7731,7 @@ noscript {
     flex: 1 1 auto;
     font-size: 16px;
     line-height: 24px;
-    color: var(--color-text-secondary);
+    color: var(--color-text-primary);
     text-decoration: none;
 
     &:is(a):hover,
@@ -7732,7 +7752,7 @@ noscript {
       color: inherit;
 
       &::placeholder {
-        color: var(--color-text-secondary);
+        color: var(--color-text-tertiary);
         opacity: 1;
       }
 

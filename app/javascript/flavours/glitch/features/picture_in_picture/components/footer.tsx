@@ -20,7 +20,7 @@ import { useAppSelector, useAppDispatch } from 'flavours/glitch/store';
 const messages = defineMessages({
   reply: { id: 'status.reply', defaultMessage: 'Reply' },
   replyAll: { id: 'status.replyAll', defaultMessage: 'Reply to thread' },
-  open: { id: 'status.open', defaultMessage: 'Expand this status' },
+  open: { id: 'status.open', defaultMessage: 'Expand this post' },
 });
 
 type GetStatusSelector = (
@@ -89,7 +89,6 @@ export const Footer: React.FC<{
   return (
     <div className='picture-in-picture__footer'>
       <IconButton
-        className='status__action-bar-button'
         title={reply.title}
         active={reply.active}
         icon='reply'
@@ -98,12 +97,11 @@ export const Footer: React.FC<{
         counter={reply.counter}
       />
 
-      <StatusReblogButton statusId={statusId}>
+      <StatusReblogButton statusId={statusId} className='boost-button'>
         {status.get('reblogs_count') as number}
       </StatusReblogButton>
 
       <IconButton
-        className='status__action-bar-button star-icon'
         animate
         active={like.active}
         title={like.title}
@@ -115,7 +113,6 @@ export const Footer: React.FC<{
 
       {withOpenButton && (
         <IconButton
-          className='status__action-bar-button'
           title={intl.formatMessage(messages.open)}
           icon='external-link'
           iconComponent={OpenInNewIcon}
